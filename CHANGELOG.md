@@ -19,6 +19,10 @@ All notable changes to this project are listed here. Versions follow
   so following the checklist failed the skill's own `cargo clippy -- -D warnings` step.
   The checklist now says to return `Result` from `main` and use `?`, or `expect`.
   Reported in #16.
+- `lints/clippy.toml` set `allow-expect-in-tests`, which does nothing while
+  `lints/lints.toml` allows `expect_used` everywhere, so it's gone.
+  `scripts/check-lints.sh` now fails if a `clippy.toml` key configures only lints the
+  table allows, or a key it doesn't know. Reported in #11.
 
 ## [1.6.0] - 2026-11-08
 
