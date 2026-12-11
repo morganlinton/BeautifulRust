@@ -6,7 +6,19 @@ All notable changes to this project are listed here. Versions follow
 
 ## [Unreleased]
 
+### Changed
+
+- `rust-review`'s "Respect intent" rule now says that when a doc comment or README states
+  the mechanism, the behavior is deliberate, and changes to it belong under Consider, not
+  Must fix. Contributed by @vonavikon in #13.
+
 ### Fixed
+
+- **`unwrap()` in `main`.** The `rust-best-practices` final checklist allowed `unwrap()` in
+  `main`, but `lints/lints.toml` warns on `clippy::unwrap_used` everywhere except tests,
+  so following the checklist failed the skill's own `cargo clippy -- -D warnings` step.
+  The checklist now says to return `Result` from `main` and use `?`, or `expect`.
+  Reported in #16.
 
 - `lints/clippy.toml` set `allow-expect-in-tests`, which does nothing while
   `lints/lints.toml` allows `expect_used` everywhere, so it's gone.
