@@ -13,6 +13,11 @@ All notable changes to this project are listed here. Versions follow
   release that builds on that toolchain. A release with no `rust-version` counts
   as compatible, matching cargo's MSRV-aware resolver. Yanked releases and
   pre-releases are skipped. When none qualify, `latestCompatible` is null.
+- **Crate dependencies on the MCP server.** `get_crate_dependencies` lists the direct
+  dependencies of one crate version, defaulting to the newest that isn't yanked. Each
+  dependency includes its requirement, kind, optional flag, features, target, and the
+  real package name when it is renamed, and optional dependencies name the feature that
+  enables them. It reads the same cached crates.io index file as `get_crate_versions`.
 
 ### Changed
 
