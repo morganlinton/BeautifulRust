@@ -31,6 +31,9 @@ All notable changes to this project are listed here. Versions follow
   `lints/lints.toml` allows `expect_used` everywhere, so it's gone.
   `scripts/check-lints.sh` now fails if a `clippy.toml` key configures only lints the
   table allows, or a key it doesn't know. Reported in #11.
+- `scripts/build-mcp-data.py` failed on Rust 1.100, where clippy lists the `clippy::all`
+  group as `clippy::default`. It now accepts the old name, which `lints/lints.toml` keeps
+  because older toolchains know no other. Reported by @mvanhorn in #14.
 
 ## [1.6.0] - 2026-11-08
 
