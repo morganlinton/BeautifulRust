@@ -12,6 +12,14 @@ All notable changes to this project are listed here. Versions follow
   the mechanism, the behavior is deliberate, and changes to it belong under Consider, not
   Must fix. Contributed by @vonavikon in #13.
 
+### Fixed
+
+- **`unwrap()` in `main`.** The `rust-best-practices` final checklist allowed `unwrap()` in
+  `main`, but `lints/lints.toml` warns on `clippy::unwrap_used` everywhere except tests,
+  so following the checklist failed the skill's own `cargo clippy -- -D warnings` step.
+  The checklist now says to return `Result` from `main` and use `?`, or `expect`.
+  Reported in #16.
+
 ## [1.6.0] - 2026-11-08
 
 The Beautiful Rust MCP server, and a Codex and ChatGPT plugin that uses it. Thanks to
