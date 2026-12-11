@@ -47,6 +47,11 @@ URL_RE = re.compile(r"https?://[^\s)>\]]+")
 LINT_LINE_RE = re.compile(r"^\s*(\S+)\s+(allow|warn|deny|forbid|expect)\s+(.*)$")
 LINTS_TOML_RE = re.compile(r"^([a-z0-9_]+)\s*=\s*(.+?)\s*(?:#\s*(.*))?$")
 
+# Lint groups that lints.toml names one way and newer toolchains list another way.
+# Clippy 1.100 lists clippy::all as clippy::default and still accepts the old name.
+# Older toolchains know only the old name, so lints.toml keeps it.
+GROUP_ALIASES = {"clippy::all": "clippy::default"}
+
 
 def tokenize(text: str) -> List[str]:
     tokens: List[str] = []
@@ -251,6 +256,10 @@ def explain(name: str) -> str:
 
 def build_lints(root: Path, jobs: int) -> Dict[str, Any]:
     lints, groups = parse_lint_help(run(["clippy-driver", "-W", "help"]))
+    for alias, listed in GROUP_ALIASES.items():
+        if alias not in groups and listed in groups:
+            groups[alias] = groups[listed]
+            groups = dict(sorted(groups.items()))
     for group, members in groups.items():
         for member in members:
             if member in lints:

@@ -8,11 +8,37 @@ All notable changes to this project are listed here. Versions follow
 
 ### Added
 
+- **Toolchain-aware crate versions.** `get_crate_versions` accepts an optional
+  `rust_version`, such as `1.75`, and returns `latestCompatible`: the newest
+  release that builds on that toolchain. A release with no `rust-version` counts
+  as compatible, matching cargo's MSRV-aware resolver. Yanked releases and
+  pre-releases are skipped. When none qualify, `latestCompatible` is null.
 - **Crate dependencies on the MCP server.** `get_crate_dependencies` lists the direct
   dependencies of one crate version, defaulting to the newest that isn't yanked. Each
   dependency includes its requirement, kind, optional flag, features, target, and the
   real package name when it is renamed, and optional dependencies name the feature that
   enables them. It reads the same cached crates.io index file as `get_crate_versions`.
+
+### Changed
+
+- `rust-review`'s "Respect intent" rule now says that when a doc comment or README states
+  the mechanism, the behavior is deliberate, and changes to it belong under Consider, not
+  Must fix. Contributed by @vonavikon in #13.
+
+### Fixed
+
+- **`unwrap()` in `main`.** The `rust-best-practices` final checklist allowed `unwrap()` in
+  `main`, but `lints/lints.toml` warns on `clippy::unwrap_used` everywhere except tests,
+  so following the checklist failed the skill's own `cargo clippy -- -D warnings` step.
+  The checklist now says to return `Result` from `main` and use `?`, or `expect`.
+  Reported in #16.
+- `lints/clippy.toml` set `allow-expect-in-tests`, which does nothing while
+  `lints/lints.toml` allows `expect_used` everywhere, so it's gone.
+  `scripts/check-lints.sh` now fails if a `clippy.toml` key configures only lints the
+  table allows, or a key it doesn't know. Reported in #11.
+- `scripts/build-mcp-data.py` failed on Rust 1.100, where clippy lists the `clippy::all`
+  group as `clippy::default`. It now accepts the old name, which `lints/lints.toml` keeps
+  because older toolchains know no other. Reported by @mvanhorn in #14.
 
 ## [1.6.0] - 2026-11-08
 

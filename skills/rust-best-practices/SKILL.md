@@ -478,8 +478,8 @@ instead of per-item locking; applications may set a `#[global_allocator]` such a
 Before returning Rust code, confirm:
 
 - `cargo fmt`, `cargo clippy -- -D warnings`, and `cargo test` are clean.
-- No `unwrap()` outside tests and `main`; every `expect`, `assert`, and `panic` has a
-  message with the relevant values.
+- No `unwrap()` outside tests (in `main`, return `Result` and use `?`, or `expect`); every
+  `expect`, `assert`, and `panic` has a message with the relevant values.
 - Public functions take `&str`, `&[T]`, `impl AsRef<_>`, or `impl IntoIterator`, not
   `&String` or `&Vec<T>`.
 - Every public type derives `Debug` and the applicable common traits; error types
