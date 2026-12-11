@@ -24,6 +24,8 @@ All notable changes to this project are listed here. Versions follow
 - `rust-review`'s "Respect intent" rule now says that when a doc comment or README states
   the mechanism, the behavior is deliberate, and changes to it belong under Consider, not
   Must fix. Contributed by @vonavikon in #13.
+- `plugin.json` and `PRIVACY.md` now describe all four MCP tools and the optional Rust
+  version that `get_crate_versions` accepts.
 
 ### Fixed
 
