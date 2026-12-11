@@ -31,6 +31,14 @@ test("credits the group that turns a lint on", () => {
   assert.equal(answer.beautifulRust?.level, "warn");
 });
 
+test("credits clippy::all under the name lints.toml uses", () => {
+  // Clippy 1.100 lists this group as clippy::default. lints.toml still says all.
+  const answer = explainLint(lints, "clippy::needless_return");
+  assert.ok(answer.groups.includes("clippy::all"), answer.groups.join(", "));
+  assert.equal(answer.beautifulRust?.setBy, "clippy::all");
+  assert.equal(answer.beautifulRust?.level, "warn");
+});
+
 test("an explicit allow beats the group", () => {
   const answer = explainLint(lints, "clippy::must_use_candidate");
   assert.equal(answer.beautifulRust?.setBy, "clippy::must_use_candidate");
