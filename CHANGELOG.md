@@ -26,6 +26,22 @@ All notable changes to this project are listed here. Versions follow
   Must fix. Contributed by @vonavikon in #13.
 - `plugin.json` and `PRIVACY.md` now describe all four MCP tools and the optional Rust
   version that `get_crate_versions` accepts.
+- **Run cargo only on trusted code.** All three skills now say that `cargo build`,
+  `cargo test`, and `cargo clippy` run the crate's `build.rs`, proc macros, and tests,
+  and to review untrusted code, such as an outside pull request, by reading.
+- `rust-best-practices` fixes what the tools report only in code it wrote or changed, and
+  formats only the files it touched, instead of reformatting and re-linting a whole
+  existing project. It checks feature sets one at a time when features conflict.
+- `rust-best-practices` no longer claims reviews, which belong to `rust-review`, and says
+  when a `bool` parameter may be replaced: when the request is to refactor that API, with
+  the new signature listed as a breaking change.
+- `rust-best-practices` says to commit `Cargo.lock` for libraries too, following Cargo's
+  2023 guidance, and notes that `unsafe_op_in_unsafe_fn` is on by default from edition 2024.
+- The skills mention the MCP tools where they help: `search_guidance` and the crate lookups
+  in `rust-best-practices`, and `explain_lint` for checking the lint names `rust-review`
+  suggests.
+- `rust-port` writes `PORTING.md` only when the port goes into a project; for a snippet,
+  the notes go in the reply.
 
 ### Fixed
 

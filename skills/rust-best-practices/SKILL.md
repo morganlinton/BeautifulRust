@@ -1,13 +1,13 @@
 ---
 name: rust-best-practices
 description: >-
-  Write idiomatic, robust, maintainable Rust. Use this skill whenever you write, review,
-  refactor, debug, or explain Rust code: new crates, modules, functions, structs, traits,
-  error types, async code, unsafe or FFI code, Cargo.toml, tests, or rustdoc. Trigger on
-  any mention of Rust, cargo, crates, .rs files, the borrow checker, lifetimes, traits,
-  clippy, or rustfmt, even when the user does not ask for "best practices" or "idiomatic"
-  code. Synthesized from the Google Rust Style Guide, the Rust API Guidelines,
-  Effective Rust, Rust Design Patterns, and Microsoft's Pragmatic Rust Guidelines.
+  Write idiomatic, robust, maintainable Rust. Use this skill whenever you write, refactor,
+  or debug Rust code: new crates, modules, functions, structs, traits, error types, async
+  code, unsafe or FFI code, Cargo.toml, tests, or rustdoc, even when the user does not ask
+  for "best practices" or "idiomatic" code. To review or audit existing Rust code, use the
+  rust-review skill instead. Synthesized from the Google Rust Style Guide, the Rust API
+  Guidelines, Effective Rust, Rust Design Patterns, and Microsoft's Pragmatic Rust
+  Guidelines.
 ---
 
 # Rust best practices
@@ -33,15 +33,18 @@ Where they disagree, this file says which to follow and why.
 
 ## 2. Before you hand back code
 
-Run these and fix everything they report:
+Run these on code you trust (they execute its `build.rs`, proc macros, and tests) and fix
+what they report in the code you wrote or changed:
 
 ```bash
-cargo fmt
+cargo fmt             # existing project: rustfmt only the files you touched
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test
 cargo doc --no-deps   # libraries: catches broken doc links and missing docs
 ```
 
+- In an existing project, report warnings in code you didn't touch instead of fixing
+  them. If features conflict, check each feature set you changed, not `--all-features`.
 - Fix a lint rather than silencing it. When a lint is genuinely wrong for one item, use
   `#[expect(clippy::name, reason = "...")]` on the narrowest item. `expect` warns when
   the lint stops firing, so stale suppressions get cleaned up. Use `#[allow]` only in
@@ -151,8 +154,8 @@ implements a cheap `Clone` by wrapping its state in `Arc<Inner>` internally.
   (`Verbosity::Summary`, `Verbosity::Full`) or two methods (`report()`,
   `report_verbose()`): `Widget::new(Size::Small, Shape::Round)`, not
   `Widget::new(true, false)`. The only exception is a private helper whose call sites sit
-  a few lines away. When refactoring, an existing `bool` parameter is one of the smells to
-  remove, not a detail to preserve.
+  a few lines away. When asked to refactor an API, an existing `bool` parameter is a smell
+  to remove; list the new signature as a breaking change.
 - **Named fields over tuples**, except single-field newtypes and very local code.
 - **`Option` for absence, never sentinels** such as `-1` or `""`. **Data-carrying enums**
   instead of "field X is only meaningful when Y is set".
@@ -264,8 +267,8 @@ docs which fields equality ignores.
 - Keep public behavior identical unless changing it is the point: the same operations,
   the same success and failure semantics, the same output bytes. Turning a panic into an
   `Err` is the change callers want. Dropping an error variant, removing a derive, or
-  changing what a constructor takes is not; if a signature must change, show the before
-  and after in the change list and say why.
+  changing what a constructor takes is not, unless it removes a smell listed above; then
+  show the before and after in the change list and say why.
 - Preserve quirks you don't understand and flag them, rather than silently "fixing" them.
 - When the module has no tests, pin the current behavior with a few before you touch it.
 
@@ -301,10 +304,8 @@ inside a library. Where a panicking convenience is justified, pair it with a fal
 - Implement `std::error::Error` (which requires `Debug` + `Display`), be
   `Send + Sync + 'static`, and implement `source()` for wrapped causes. Never use `()`,
   `String`, or `Box<dyn Error>` as a library's public error type.
-- `Display` messages are lowercase, concise, and have no trailing punctuation:
-  `"invalid header length"`.
-- Implement `From<Upstream>` so `?` converts. Use `map_err` only for foreign errors or
-  to add context.
+- `Display` messages are lowercase, concise, with no trailing punctuation: `"bad length"`.
+- Implement `From<Upstream>` so `?` converts. Use `map_err` only for foreign errors or context.
 - Two sound shapes: an enum with one variant per cause (`thiserror` generates this
   well), or a struct per situation with a private `kind` plus `is_xxx()` and accessor
   methods. Either way, don't make one crate-wide enum that lists every failure mode in
@@ -314,8 +315,7 @@ inside a library. Where a panicking convenience is justified, pair it with a fal
 - Never expose `anyhow::Error` in a library's public API.
 
 **Application error handling:** `anyhow` or `eyre` with `.context("opening config")` is
-the right tool. Use one app-level error type, not several. `main` may return
-`Result<(), anyhow::Error>`.
+the right tool. Use one app-level error type. `main` may return `anyhow::Result<()>`.
 
 **Destructors never fail, panic, or block.** Provide `close(self) -> Result<()>` for
 fallible teardown and let `Drop` do best-effort cleanup.
@@ -389,15 +389,14 @@ panic, `# Safety` for every `unsafe fn`.
   well-reviewed crates first; they already contain the audited `unsafe`.
 - Every `unsafe` block or impl gets a `// SAFETY:` comment stating why the invariants
   hold. Every `unsafe fn` gets a `# Safety` doc section listing what the caller must
-  uphold. Enable `unsafe_op_in_unsafe_fn`.
+  uphold. Enable `unsafe_op_in_unsafe_fn` (on by default from edition 2024).
 - Keep `unsafe` in the smallest module that can uphold its invariant and wrap it in a
   safe API; the module boundary is the soundness boundary. A safe function that can cause
   undefined behavior through any sequence of safe calls is unsound, and unsound code is
   never acceptable.
 - Mark a function `unsafe` only when misuse can cause undefined behavior, not because it
   is dangerous (`delete_database()` is a safe function).
-- No `transmute` to cast enums or dodge lifetimes, and no `unsafe impl Send` to silence
-  the compiler.
+- No `transmute` to cast enums or dodge lifetimes, no `unsafe impl Send` to silence rustc.
 - Test unsafe code under Miri and with adversarial inputs.
 - FFI: `#[repr(C)]` on shared structs, sized integer types, `CString` / `CStr` for
   strings, allocate and free on the same side, wrap C-owned pointers in an RAII type whose
@@ -418,7 +417,8 @@ panic, `# Safety` for every `unsafe fn`.
 - **Re-export individually** (`pub use foo::{A, B};`), never with a glob.
 - **Dependencies:** every one costs compile time, binary size, and supply-chain exposure,
   including `build.rs` and proc macros. Use ranges (`"1"`, `"1.4"`), never `"*"` or a
-  needless `"="`. Commit `Cargo.lock` for binaries. Audit with `cargo tree --duplicates`,
+  needless `"="`. Commit `Cargo.lock`, for libraries too (Cargo's default since 2023),
+  and test the latest versions in CI. Audit with `cargo tree --duplicates`,
   `cargo deny`, `cargo udeps`, and `cargo audit`.
 - **Features are additive and bare-named:** `std`, `serde`, `alloc`, `test-util`. Never
   `no-std`, `use-serde`, or a feature that removes or changes a public item. Don't
@@ -477,15 +477,13 @@ instead of per-item locking; applications may set a `#[global_allocator]` such a
 
 Before returning Rust code, confirm:
 
-- `cargo fmt`, `cargo clippy -- -D warnings`, and `cargo test` are clean.
+- The §2 commands are clean for the code you wrote or changed.
 - No `unwrap()` outside tests (in `main`, return `Result` and use `?`, or `expect`); every
   `expect`, `assert`, and `panic` has a message with the relevant values.
-- Public functions take `&str`, `&[T]`, `impl AsRef<_>`, or `impl IntoIterator`, not
-  `&String` or `&Vec<T>`.
 - Every public type derives `Debug` and the applicable common traits; error types
   implement `Error + Display + Send + Sync + 'static`.
-- No `bool` parameters in public signatures; no hand-written `Ord` without matching
-  `PartialEq` and `Hash`.
+- No `bool`, `&String`, or `&Vec<T>` parameters in public signatures; no hand-written
+  `Ord` without matching `PartialEq` and `Hash`.
 - No `.clone()` whose only job is to satisfy the borrow checker.
 - No globs (bar a framework's prelude), no preludes of your own, no leaked third-party types.
 - Every `unsafe` block has a `// SAFETY:` comment; every `unsafe fn` has `# Safety` docs.
@@ -495,7 +493,9 @@ Before returning Rust code, confirm:
 ## References
 
 Read these when you need the reasoning behind a rule or a complete checklist for a task.
-Each is a condensed digest of one source.
+Each is a condensed digest of one source. If the Beautiful Rust MCP tools are available,
+`search_guidance` quotes these rules with their sources, and `get_crate_versions` and
+`get_crate_dependencies` check a crate before you add it to `Cargo.toml`.
 
 - `references/rust-api-guidelines.md` (https://rust-lang.github.io/api-guidelines/):
   designing a public API or crate; all 54 checklist items with conventions.

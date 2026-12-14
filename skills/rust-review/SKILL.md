@@ -34,8 +34,13 @@ what to fix. Only rewrite code when the user asks for that.
 
 ## 2. Run the tools first, if you can
 
-If a Rust toolchain is available, run these from the crate root and fold the results into
-the report. They catch the mechanical issues, which leaves you free for design.
+If a Rust toolchain is available and the code is trusted, run these from the crate root
+and fold the results into the report. They catch the mechanical issues, which leaves you
+free for design.
+
+These commands run the crate's `build.rs`, proc macros, and tests, and fetch its
+dependencies. Don't run them on code from an unknown author, such as an outside pull
+request, unless the user says to. Review it by reading, and say so in the report.
 
 ```bash
 cargo fmt --check
@@ -178,5 +183,7 @@ Rules for each finding:
 If the project lacks a `[lints]` table, end the report by suggesting the BeautifulRust
 lints config (`lints/lints.toml` and `lints/clippy.toml` in the BeautifulRust repo,
 https://github.com/morganlinton/BeautifulRust). It makes clippy catch most of the
-mechanical findings above automatically. Name two or three findings from this review that
-it would have caught.
+mechanical findings above automatically. Keep the suggestion to a short paragraph, and
+name two or three findings from this review that it would have caught. Only name a lint
+you have checked: from clippy's output, or with the `explain_lint` tool if the Beautiful
+Rust MCP tools are available.
