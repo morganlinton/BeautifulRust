@@ -123,13 +123,16 @@ cargo test
 cargo clippy --all-targets -- -D warnings
 ```
 
-Every ported test must pass. If the original's tests can be run too, run them and compare
-results on the same inputs.
+Every ported test must pass. If the original's tests can be run too, and the code is
+trusted, run them and compare results on the same inputs. Running a build or test suite
+executes the project's code, so don't do it for code from an unknown author unless the
+user says to.
 
 ## 6. Write the porting notes
 
-Alongside the code, write a short `PORTING.md` that a reviewer can check in a few
-minutes:
+When the port goes into a project, write a short `PORTING.md` alongside the code that a
+reviewer can check in a few minutes. When the user only asked to see a snippet in Rust,
+put the same notes in your reply instead of creating a file. Either way, cover:
 
 - **API mapping:** a table from each original function or type to its Rust equivalent.
 - **Test mapping:** each original test and the Rust test that covers it.
